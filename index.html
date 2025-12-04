@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فۆرمی ئۆنلاین SSNEP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://js.arcgis.com/4.27/esri/themes/light/main.css">
+    <script src="https://js.arcgis.com/4.27/"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        
+        #mapDiv {
+            height: 400px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 min-h-screen">
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border-t-4 border-amber-500">
+            <div class="text-center mb-8">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">SSNEP</h1>
+                <h2 class="text-xl text-gray-600">وەزارەتی کاروباری کۆمەڵایەتی</h2>
+                <p class="text-sm text-gray-500 mt-2">پرۆژەی صندوقی پێشگیری خێزان</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2 text-right">ناوی بەکارهێنەر</label>
+                    <input type="text" id="username" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition text-right">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2 text-right">ووشەی نهێنی</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition text-right">
+                </div>
+                
+                <button onclick="handleLogin()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white py-3 rounded-lg font-bold hover:from-amber-600 hover:to-orange-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    چوونەژوورەوە
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Page -->
+    <div id="formPage" class="hidden p-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border-t-4 border-amber-500">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-6 text-white">
+                    <div class="flex items-center justify-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <div class="text-center">
+                            <h1 class="text-2xl font-bold">فۆرمی ئۆنلاین SSNEP</h1>
+                            <p class="text-amber-100 text-sm">وەزارەتی کاروباری کۆمەڵایەتی - پرۆژەی صندوقی پێشگیری خێزان</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-8">
+                    <!-- زانیاری جوگرافی -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-6 pb-3 border-b-2 border-amber-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <h2 class="text-2xl font-bold text-gray-800">زانیاری جوگرافی</h2>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">پارێزگا</label>
+                                <select id="governorate" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                                    <option value="">هەڵبژێرە</option>
+                                    <option value="هەولێر">هەولێر</option>
+                                    <option value="سلێمانی">سلێمانی</option>
+                                    <option value="دهۆک">دهۆک</option>
+                                    <option value="ئیدارەی سوران">ئیدارەی سوران</option>
+                                    <option value="ئیدارەی گەرمیان">ئیدارەی گەرمیان</option>
+                                    <option value="ئیدارەی ڕاپەڕین">ئیدارەی ڕاپەڕین</option>
+                                    <option value="ئیدارەی زاخۆ">ئیدارەی زاخۆ</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">قەزا</label>
+                                <select id="district" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                                    <option value="">هەڵبژێرە</option>
+                                    <option value="دهۆک سەنتەر">دهۆک سەنتەر</option>
+                                    <option value="زاخۆ">زاخۆ</option>
+                                    <option value="سمێل">سمێل</option>
+                                    <option value="ئامێدی">ئامێدی</option>
+                                    <option value="شێخان">شێخان</option>
+                                    <option value="ئاکرێ">ئاکرێ</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ناحیە</label>
+                                <input type="text" id="subdistrict" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ژینگە</label>
+                                <select id="environment" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                                    <option value="">هەڵبژێرە</option>
+                                    <option value="شار">شار</option>
+                                    <option value="گوند">گوند</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ناوی گەڕەک</label>
+                                <input type="text" id="neighborhoodName" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ژمارەی کارت</label>
+                                <input type="text" id="cardNumber" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ناوی شەقام</label>
+                                <input type="text" id="streetName" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ژمارەی خانوو</label>
+                                <input type="text" id="houseNumber" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">نێزترین شوێن</label>
+                                <input type="text" id="nearestPlace" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">نزیکترین شوێن</label>
+                                <input type="text" id="closestLocation" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ژ.موبایل 1</label>
+                                <input type="tel" id="mobile1" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">ژ.موبایل 2</label>
+                                <input type="tel" id="mobile2" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- زانیاری خێزان -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-6 pb-3 border-b-2 border-amber-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                            <h2 class="text-2xl font-bold text-gray-800">زانیاریەکانی خێزان</h2>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">حاڵەتی خێزان</label>
+                            <select id="familyStatus" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-amber-500 focus:outline-none transition">
+                                <option value="">هەڵبژێرە</option>
+                                <option value="ڕەسەن">ڕەسەن</option>
+                                <option value="ئاوارە">ئاوارە</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-xl border-2 border-amber-200">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">خشتەی ئەندامانی خێزان</h3>
+                            
+                            <div id="familyMembersContainer"></div>
+                            
+                            <button onclick="addFamilyMember()" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-bold hover:from-green-600 hover:to-green-700 transition shadow-md">
+                                + زیادکردنی ئەندامی خێزان
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- شوێنی خێزان - نەخشە -->
+                    <div class="mb-10">
+                        <div class="flex items-center gap-2 mb-6 pb-3 border-b-2 border-amber-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <h2 class="text-2xl font-bold text-gray-800">شوێنی خێزان</h2>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-xl border-2 border-amber-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <p class="text-gray-700 font-semibold">کرتە لەسەر نەخشە بکە بۆ دیاریکردنی شوێن</p>
+                                <button onclick="getMyLocation()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold transition shadow-md flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                    شوێنی من
+                                </button>
+                            </div>
+                            
+                            <div id="mapDiv" class="w-full rounded-lg shadow-lg mb-4 border-2 border-gray-300"></div>
+                            
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">Longitude (X)</label>
+                                    <input type="text" id="longitude" readonly class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg bg-gray-50" placeholder="درێژی">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2">Latitude (Y)</label>
+                                    <input type="text" id="latitude" readonly class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg bg-gray-50" placeholder="پانی">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ناردنی فۆرم -->
+                    <div class="flex gap-4">
+                        <button onclick="handleSubmit()" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white py-4 rounded-lg font-bold text-lg hover:from-amber-600 hover:to-orange-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                            تۆمارکردن
+                        </button>
+                        
+                        <button onclick="backToLogin()" class="px-8 bg-gray-200 text-gray-700 py-4 rounded-lg font-bold hover:bg-gray-300 transition">
+                            گەڕانەوە
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let familyMemberCount = 1;
+        let mapView = null;
+        let graphicsLayer = null;
+
+        // Login Handler
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('formPage').classList.remove('hidden');
+                initializeMap();
+                addFamilyMember();
+            } else {
+                alert('تکایە ناوی بەکارهێنەر و ووشەی نهێنی بنووسە');
+            }
+        }
+
+        // Initialize Map
+        function initializeMap() {
+            require([
+                "esri/Map",
+                "esri/views/MapView",
+                "esri/Graphic",
+                "esri/layers/GraphicsLayer"
+            ], function(Map, MapView, Graphic, GraphicsLayer) {
+                graphicsLayer = new GraphicsLayer();
+                
+                const map = new Map({
+                    basemap: "streets-navigation-vector",
+                    layers: [graphicsLayer]
+                });
+
+                mapView = new MapView({
+                    container: "mapDiv",
+                    map: map,
+                    center: [45.4387, 35.5561],
+                    zoom: 12
+                });
+
+                mapView.on("click", function(event) {
+                    addMarkerToMap(event.mapPoint.longitude, event.mapPoint.latitude);
+                });
+            });
+        }
+
+        // Get My Location
+        function getMyLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        // Center map on user location
+                        if (mapView) {
+                            mapView.center = [lon, lat];
+                            mapView.zoom = 15;
+                        }
+                        
+                        // Add marker
+                        addMarkerToMap(lon, lat);
+                        
+                        alert('شوێنەکەت دۆزرایەوە!');
+                    },
+                    function(error) {
+                        alert('نەتوانرا شوێنەکەت بدۆزرێتەوە. تکایە ڕێگەپێدان بە وێبگەڕەکە بدە بۆ بەکارهێنانی شوێنی جوگرافی.');
+                        console.error('Geolocation error:', error);
+                    }
+                );
+            } else {
+                alert('وێبگەڕەکەت پشتگیری شوێنی جوگرافی ناکات!');
+            }
+        }
+
+        // Add Marker to Map
+        function addMarkerToMap(longitude, latitude) {
+            require([
+                "esri/Graphic"
+            ], function(Graphic) {
+                const lat = latitude.toFixed(6);
+                const lon = longitude.toFixed(6);
+                
+                document.getElementById('latitude').value = lat;
+                document.getElementById('longitude').value = lon;
+
+                graphicsLayer.removeAll();
+
+                const point = {
+                    type: "point",
+                    longitude: longitude,
+                    latitude: latitude
+                };
+
+                const markerSymbol = {
+                    type: "simple-marker",
+                    color: [226, 119, 40],
+                    outline: {
+                        color: [255, 255, 255],
+                        width: 2
+                    },
+                    size: 14
+                };
+
+                const pointGraphic = new Graphic({
+                    geometry: point,
+                    symbol: markerSymbol
+                });
+
+                graphicsLayer.add(pointGraphic);
+            });
+        }
+
+        // Add Family Member
+        function addFamilyMember() {
+            const container = document.getElementById('familyMembersContainer');
+            const memberId = familyMemberCount++;
+            
+            const memberHTML = `
+                <div id="member-${memberId}" class="bg-white p-6 rounded-lg mb-4 shadow-md border border-gray-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="font-bold text-gray-700">ئەندامی خێزان ${memberId}</h4>
+                        <button onclick="removeFamilyMember(${memberId})" class="text-red-500 hover:text-red-700 font-semibold">
+                            سڕینەوە
+                        </button>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ناوی تەواو</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی کارتی نیشتمانی</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی UPN</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ڕەگەز</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                                <option value="">هەڵبژێرە</option>
+                                <option value="نێر">نێر</option>
+                                <option value="مێ">مێ</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ڕێکەوتی لەدایکبوون</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی سەرۆک خێزان</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی پسولەی خۆراک</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارە بنگەیی خۆراک</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی ئەندامانی خێزان</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی ناسنامەی باری کەسی</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-600 text-sm mb-1">ژمارەی UNHCR</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', memberHTML);
+        }
+
+        // Remove Family Member
+        function removeFamilyMember(memberId) {
+            const member = document.getElementById(`member-${memberId}`);
+            if (member) {
+                member.remove();
+            }
+        }
+
+        // Submit Form
+        function handleSubmit() {
+            const formData = {
+                governorate: document.getElementById('governorate').value,
+                district: document.getElementById('district').value,
+                subdistrict: document.getElementById('subdistrict').value,
+                environment: document.getElementById('environment').value,
+                neighborhoodName: document.getElementById('neighborhoodName').value,
+                cardNumber: document.getElementById('cardNumber').value,
+                streetName: document.getElementById('streetName').value,
+                houseNumber: document.getElementById('houseNumber').value,
+                nearestPlace: document.getElementById('nearestPlace').value,
+                closestLocation: document.getElementById('closestLocation').value,
+                mobile1: document.getElementById('mobile1').value,
+                mobile2: document.getElementById('mobile2').value,
+                familyStatus: document.getElementById('familyStatus').value,
+                longitude: document.getElementById('longitude').value,
+                latitude: document.getElementById('latitude').value
+            };
+            
+            console.log('Form Data:', formData);
+            alert('زانیارییەکان بە سەرکەوتوویی تۆمار کران!');
+        }
+
+        // Back to Login
+        function backToLogin() {
+            document.getElementById('formPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
